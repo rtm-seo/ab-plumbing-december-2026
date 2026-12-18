@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ab.plumbing - Organic Audit</title>
+<style>
+  :root{
+    --ink:#16202b; --ink2:#3d4a57; --mute:#6b7785; --line:#dfe4ea; --soft:#f4f6f8;
+    --brand:#0d4f8b; --brand-soft:#e7f0f9; --good:#1d7a4a; --good-soft:#e5f4ec;
+    --warn:#a85d00; --warn-soft:#fdf1e1; --bad:#b0302a; --bad-soft:#fbe9e8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff;color:var(--ink);
+    font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.55;
+    -webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{max-width:1320px;margin:0 auto;padding:48px 48px 56px}
+  header.top{border-bottom:3px solid var(--brand);padding-bottom:22px;margin-bottom:28px}
+  .eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);font-weight:700}
+  h1{font-size:30px;line-height:1.2;margin:6px 0 8px;letter-spacing:-.01em}
+  .meta{color:var(--mute);font-size:13px}
+  h2{font-size:21px;margin:44px 0 6px;padding-top:6px;letter-spacing:-.005em;display:flex;gap:12px;align-items:baseline}
+  h2 .num{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;border-radius:8px;
+    background:var(--brand);color:#fff;font-size:15px;font-weight:700;flex:none;position:relative;top:-2px}
+  .q{color:var(--ink2);font-style:italic;margin:0 0 14px 42px;font-size:14px}
+  h3{font-size:16px;margin:22px 0 6px;color:var(--brand)}
+  p{margin:0 0 10px}
+  ul,ol{margin:0 0 12px;padding-left:22px} li{margin:3px 0}
+  .answer{background:var(--brand-soft);border-left:4px solid var(--brand);padding:12px 16px;border-radius:0 8px 8px 0;margin:0 0 14px}
+  .answer b:first-child{color:var(--brand)}
+  .summary{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin-bottom:22px}
+  .summary h3{margin-top:0;color:var(--ink)}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 10px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .kpi .v{font-size:24px;font-weight:700;letter-spacing:-.01em}
+  .kpi .l{font-size:12.5px;color:var(--mute);line-height:1.35}
+  table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13.5px}
+  th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+  th{background:var(--soft);font-weight:600;color:var(--ink2);font-size:12.5px}
+  td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.c,th.c{text-align:center}
+  .y{color:var(--good);font-weight:700}.x{color:var(--bad);font-weight:700}.p{color:var(--warn);font-weight:700}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:20px;white-space:nowrap}
+  .t-bad{background:var(--bad-soft);color:var(--bad)} .t-warn{background:var(--warn-soft);color:var(--warn)}
+  .t-good{background:var(--good-soft);color:var(--good)} .t-info{background:var(--brand-soft);color:var(--brand)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .card h4{margin:0 0 6px;font-size:14.5px}
+  .note{font-size:12.5px;color:var(--mute)}
+  .pick{border:2px solid var(--good);background:var(--good-soft);border-radius:10px;padding:14px 18px;margin:10px 0 14px}
+  .pick h4{margin:0 0 6px;color:var(--good);font-size:15px}
+  code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:var(--soft);padding:1px 5px;border-radius:4px;word-break:break-all}
+  .small td,.small th{font-size:12.5px;padding:5px 8px}
+  footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+  @media (max-width:760px){.wrap{padding:24px 18px}.kpis{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.q{margin-left:0}}
+  @media print{ @page{margin:0} body{margin:0} }
+  .season td.hi{background:var(--good-soft);color:var(--good);font-weight:700}
+  .season td.lo{background:var(--bad-soft);color:var(--bad);font-weight:700}
+  td ul{margin:4px 0 0;padding-left:18px}
+  h2 .num{min-width:30px}
+  .boxes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0 18px}
+  .pbox{border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+  .pbox .ph{background:var(--brand);color:#fff;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pbox.comp .ph{background:#3d4a57}
+  .pbox.sum .ph{background:var(--good)}
+  .pbox .url{font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+  .pbox.comp .url,.pbox.sum .url{font-family:inherit;font-size:14px}
+  .pbox .ph .tag{background:#fff}
+  .pbox dl{margin:0;padding:8px 12px;display:grid;grid-template-columns:92px 1fr;gap:5px 10px;flex:1}
+  .pbox dt{font-weight:600;color:var(--mute);font-size:12px}
+  .pbox dd{margin:0}
+  .pbox dd ul{margin:0;padding-left:16px}
+  .pbox .pf{background:var(--soft);border-top:1px solid var(--line);padding:6px 12px;font-size:12px;font-weight:600;color:var(--ink2)}
+  .pbox.sum ul{margin:8px 12px 10px;padding-left:18px}
+  h4.sub{font-size:14.5px;margin:18px 0 4px;color:var(--ink)}
+  @media (max-width:760px){.boxes{grid-template-columns:1fr}}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:10px 14px;margin:6px 0 12px;font-size:13px}
+  .legend .lnote{flex-basis:100%;color:var(--mute);font-size:12px}
+  table.q2t{table-layout:fixed}
+  table.q2t th{font-size:11px;word-break:break-word}
+  table.q2t td code{font-size:11px}
+  .legend{display:block}
+  .legend .lrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 0}
+  .legend .lrow+.lrow{border-top:1px solid var(--line)}
+  .legend .lh{font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);min-width:78px}
+  .legend .sep{width:1px;height:18px;background:#c5ccd4}
+  .legend .lnote{border-top:1px solid var(--line);padding-top:6px;margin-top:2px}
+  h3{font-size:18px;color:var(--ink);margin:30px 0 10px;padding:0 0 6px 12px;border-left:4px solid var(--brand);border-bottom:1px solid var(--line)}
+  table.plan{table-layout:fixed}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="eyebrow">A&amp;B Plumbing · Hickory, NC | Catawba, NC</div>
+  <h1>Ab.plumbing - Organic Audit</h1>
+  <div class="meta">Prepared December 14, 2026</div>
+</header>
+
+<!-- ============ Q1 ============ -->
+<h2><span class="num">1</span>Water heater and tankless pages: how each one is built</h2>
+<p class="q">How are the current pages built to capture those searches, where are the gaps, and how do the top competitors build theirs?</p>
+<h3>How each A&amp;B page is built</h3>
+<div class="boxes">
+
+<div class="pbox">
+  <div class="ph"><span class="url">/water-heaters/</span></div>
+  <dl>
+    <dt>Title (45)</dt><dd>Water Heaters in Hickory, NC | Fully Licensed</dd>
+    <dt>Meta (151)</dt><dd>"Licensed and family-run since day one… repairs, replaces, and maintains gas, electric, and tankless water heaters in Hickory, NC."</dd>
+    <dt>H1</dt><dd>Water Heaters in Hickory, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>3 service cards as <b>H4</b>, with no H2 above them: Traditional; Electric Tankless; Maintenance.</li>
+        <li>H2 Common Problems.</li>
+        <li>H2 Why Choose.</li>
+        <li>H2 FAQ, with 5 questions as H4.</li>
+        <li>H2 Schedule.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>1,107 words · 8 images</dd>
+    <dt>Schema</dt><dd>FAQPage, Plumber/LocalBusiness, BreadcrumbList</dd>
+    <dt>Brands</dt><dd>Navien ×3, Rinnai, Rheem</dd>
+    <dt>Trust/CTA</dt><dd>$89 dispatch / $259 fee, financing, maintenance plan. The top "Request service" link goes to <code>#</code>.</dd>
+    <dt>Missing</dt><dd>Reviews, job photos, price ranges, heat pump, a replacement section</dd>
+  </dl>
+  <div class="pf">GSC 600 impr · 0 clicks · pos 17.2</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/water-heaters/water-heater-repair/</span></div>
+  <dl>
+    <dt>Title (50)</dt><dd>Water Heater Repair in Hickory, NC | Locally Owned</dd>
+    <dt>Meta (158)</dt><dd>"Need water heater repair in Hickory, NC? … diagnoses leaks, heating problems…"</dd>
+    <dt>H1</dt><dd>Water Heater Repair in Hickory, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2 Signs You Need Repair, with H4 cards for Gas Repair and Leak Repair.</li>
+        <li>H2 Gas &amp; Electric.</li>
+        <li>H2 Same-Day.</li>
+        <li>H2 Why Choose.</li>
+        <li>H2 FAQ, with 4 questions as H4.</li>
+        <li>H2 Schedule.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>747 words (the thinnest page) · 8 images</dd>
+    <dt>Schema</dt><dd>FAQPage, Plumber/LocalBusiness</dd>
+    <dt>Brands</dt><dd>Navien ×1 only</dd>
+    <dt>Trust/CTA</dt><dd>$89/$259 fees, financing ×2</dd>
+    <dt>Missing</dt><dd>
+      <ul>
+        <li>Electric element and thermostat repair detail (electric is mentioned only 3×, against 73% electric homes in Catawba).</li>
+        <li>The cost FAQ gives no price ranges.</li>
+        <li>Repair-vs-replace guidance.</li>
+        <li>Reviews and jobs.</li>
+      </ul></dd>
+  </dl>
+  <div class="pf">GSC 281 impr · 0 clicks · pos 33.1</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/water-heaters/water-heater-installation/</span></div>
+  <dl>
+    <dt>Title (62)</dt><dd>Water Heater Installation in Hickory, NC | Financing Available</dd>
+    <dt>Meta (152)</dt><dd>"Count on A&amp;B Plumbing for expert water heater installation in Hickory, NC…"</dd>
+    <dt>H1</dt><dd>Water Heater Installation in Hickory, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2 Signs It's Time for <b>Replacement</b>.</li>
+        <li>H2 New Installation, with H3s for: Choosing an Installer; Navien Tankless; Bradford White Tank; What to Expect.</li>
+        <li>H2 Why Choose.</li>
+        <li>H2 FAQ (4 questions).</li>
+        <li>H2 CTA.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>824 words · 6 images</dd>
+    <dt>Schema</dt><dd>FAQPage, Plumber/LocalBusiness</dd>
+    <dt>Brands</dt><dd>Navien ×5, Bradford White ×2</dd>
+    <dt>Trust/CTA</dt><dd>"Financing Available" in the title, licensed and insured</dd>
+    <dt>Missing</dt><dd>
+      <ul>
+        <li>It tries to cover both installation and <b>replacement</b>.</li>
+        <li>Electric is mentioned only once.</li>
+        <li>No heat pump coverage.</li>
+        <li>No permits or code content.</li>
+        <li>No price ranges.</li>
+        <li>No warranty.</li>
+      </ul></dd>
+  </dl>
+  <div class="pf">GSC 102 impr · 0 clicks · pos 43.2</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/water-heaters/tankless-water-heater-repair/</span></div>
+  <dl>
+    <dt>Title (68)</dt><dd>Tankless Water Heater Repair in Hickory, NC | 30 Years of Experience <span class="note">(too long, gets cut off; the "30 years" claim conflicts with "since 2018" elsewhere)</span></dd>
+    <dt>Meta (150)</dt><dd>"…reliable tankless <b>heater</b> repair in Hickory, NC…" ("water" is missing)</dd>
+    <dt>H1</dt><dd>Tankless Water Heater Repair in Hickory, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2 Signs.</li>
+        <li>H2 Water Heater Services, with H3s for: Gas Tankless; Tankless Hot Water; Maintenance; Won't Fire.</li>
+        <li>H2 Credentials.</li>
+        <li>H2 FAQ (5 questions, incl. error codes and hard water).</li>
+        <li>H2 Contact.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>882 words · 5 images</dd>
+    <dt>Schema</dt><dd>FAQPage <b>(one block, duplicate removed)</b>, Plumber/LocalBusiness</dd>
+    <dt>Brands</dt><dd>Navien ×4. No model lines (NPE/NPN/NCB) and no specific error codes.</dd>
+    <dt>Trust/CTA</dt><dd>A Navien credentials H2, and the "three-person team"</dd>
+    <dt>Missing</dt><dd>
+      <ul>
+        <li>The diagnostic process.</li>
+        <li>A descaling service offer.</li>
+        <li>Navien model and code detail (it's on the Catawba page instead).</li>
+        <li>Job examples, reviews, a visible badge.</li>
+      </ul></dd>
+  </dl>
+  <div class="pf">GSC 131 impr · 0 clicks · pos 46.6</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/water-heaters/tankless-water-heater-installation/</span></div>
+  <dl>
+    <dt>Title (71)</dt><dd>Tankless Water Heater Installation in Hickory, NC | Google 5-Star Rated <span class="note">(too long)</span></dd>
+    <dt>Meta (152)</dt><dd>"…reliable tankless <b>heater</b> installation… energy savings and endless hot water"</dd>
+    <dt>H1</dt><dd>Tankless Water Heater Installation in Hickory, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2s: What Installation Involves; Gas Tankless; Start to Finish; When Replacement Makes Sense; Credentials.</li>
+        <li>H2 FAQ (4 questions, incl. gas line and venting).</li>
+        <li>H2 Book.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>769 words · 10 images</dd>
+    <dt>Schema</dt><dd>FAQPage <b>(installed)</b>, Plumber/LocalBusiness</dd>
+    <dt>Brands</dt><dd>Navien ×5</dd>
+    <dt>Trust/CTA</dt><dd>"Google 5-Star Rated" in the title, but no reviews on the page. Doesn't mention being licensed or insured.</dd>
+    <dt>Missing</dt><dd>
+      <ul>
+        <li>Sizing (GPM, flow).</li>
+        <li>Cost ranges and the $ difference vs a tank.</li>
+        <li>Electric tankless limits.</li>
+        <li>Rebates and financing detail.</li>
+        <li>Jobs.</li>
+      </ul></dd>
+  </dl>
+  <div class="pf">GSC 203 impr · 0 clicks · pos 37.4</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/service-areas/catawba-nc/water-heater-repair/</span></div>
+  <dl>
+    <dt>Title (54)</dt><dd>Water Heater Repair in Catawba, NC | Hire A&amp;B Plumbing</dd>
+    <dt>Meta (156)</dt><dd>"…gas, electric, tank, and tankless water heaters…"</dd>
+    <dt>H1</dt><dd>Water Heater Repair in Catawba, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2s: Gas &amp; Electric; Tankless; Common Problems (5 H3s); Replacement &amp; Installation; <b>Repair or Replace?</b>; <b>Brands We Service</b>.</li>
+        <li>H2 FAQ (4 questions).</li>
+        <li>H2 CTA.</li>
+      </ul></dd>
+    <dt>Size</dt><dd>1,082 words · 9 images</dd>
+    <dt>Schema</dt><dd>FAQPage, Plumber</dd>
+    <dt>Brands</dt><dd>Navien, Rinnai, Rheem, Noritz, AO Smith, Bradford White. <b>The best brand coverage of the cluster.</b></dd>
+    <dt>Missing</dt><dd>Real Catawba detail (Catawba is ~5% of the copy); no proof</dd>
+  </dl>
+  <div class="pf">GSC 379 impr · 1 click · pos 45.7</div>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/service-areas/catawba-nc/tankless-water-heater/</span></div>
+  <dl>
+    <dt>Title (56)</dt><dd>Tankless Water Heater Service Catawba, NC | A&amp;B Plumbing</dd>
+    <dt>Meta (136)</dt><dd>"…tankless water heater repair, installation, replacement, and maintenance in Catawba, NC, including Navien systems."</dd>
+    <dt>H1</dt><dd>Tankless Water Heater Service in Catawba, NC</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H2s: Expert Repair/Install/Maintenance; Services; <b>Navien Service</b> (H3s: Filtration, Maintenance, Water Quality); Repair; For Catawba Homes; When to Call; Why Choose.</li>
+        <li>H2 FAQ (8 questions).</li>
+      </ul></dd>
+    <dt>Size</dt><dd><b>1,405 words, the longest page</b> · 9 images</dd>
+    <dt>Schema</dt><dd>FAQPage, Plumber</dd>
+    <dt>Brands</dt><dd><b>Navien ×14</b>, with factory-trained, NPE/NPN/NCB and parts-on-truck detail</dd>
+    <dt>Missing</dt><dd>Its best Navien content belongs on the main Tankless Repair page. It competes with the main pages for "tankless water heater hickory nc".</dd>
+  </dl>
+  <div class="pf">GSC 253 impr · 0 clicks · pos 30.6</div>
+</div>
+
+</div>
+
+<h3>Top 5 competitors for these services</h3>
+<p>The competitors are based on Semrush's top-10 results (Dec 16) for "water heater repair hickory nc": 3rdrockplumbing.com (#1), all-county-plumbing.com (#2), enecoinc.com (#4), acehardwarehomeservices.com (#5) and rotorooter.com/hickory (#10). A&amp;B's homepage sits at #6. Directories (Yelp, Thumbtack, BBB, Angi, HomeAdvisor) fill the other positions and are excluded. all-county-plumbing.com and 3rdrockplumbing.com are also A&amp;B's top two organic competitors in Semrush's competitor report.</p>
+
+<div class="boxes">
+
+<div class="pbox comp">
+  <div class="ph"><span class="url">all-county-plumbing.com</span><span class="tag t-bad">#2 · strongest organic</span></div>
+  <dl>
+    <dt>Pages</dt><dd>
+      <ul>
+        <li><code>/water-heaters/</code> (979 words).</li>
+        <li><code>/tankless-water-heaters/</code> (1,031 words).</li>
+        <li>3 thin keyword pages of ~90 words each: <code>/water-heater-repair-hickory-nc-28601/</code>, <code>/water-heater-repair-service-hickory-nc/</code>, <code>/tankless-water-heater-supplier-hickory-nc-28601/</code>.</li>
+      </ul></dd>
+    <dt>Titles</dt><dd>
+      <ul>
+        <li>"Water Heater Repair &amp; Replacement Hickory | (828) 322-3472"</li>
+        <li>"Tankless Water Heaters Hickory | Rinnai | All County Plumbing"</li>
+      </ul></dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H1, then a fuel-type section (Electric; Gas/Oil/Propane; Solar).</li>
+        <li>Installation, Replacement and Repair as H3s.</li>
+        <li>Tankless page: a "Certified Rinnai PRO Installer" H3 and 7 benefit H3s.</li>
+        <li>A shared "Why Choose" block: 24/7, family-owned, <b>free phone estimates</b>, licensed/bonded/insured, <b>one-year labor warranty</b>.</li>
+      </ul></dd>
+    <dt>Schema</dt><dd>WebPage, Organization, Breadcrumb. No FAQ or Service schema.</dd>
+    <dt>Images</dt><dd>2 per page</dd>
+    <dt>Strengths</dt><dd>
+      <ul>
+        <li>Rinnai PRO certification is the headline.</li>
+        <li>The warranty is stated.</li>
+        <li>Coupons.</li>
+        <li>Phone number in every title.</li>
+        <li>11 city pages.</li>
+      </ul></dd>
+    <dt>Weaknesses</dt><dd>
+      <ul>
+        <li>No FAQ, no prices, no reviews and no jobs on the page.</li>
+        <li>No tankless <i>repair</i> page.</li>
+        <li>No heat pump coverage.</li>
+        <li>The thin keyword pages are low quality.</li>
+      </ul></dd>
+  </dl>
+</div>
+
+<div class="pbox comp">
+  <div class="ph"><span class="url">3rdrockplumbing.com</span><span class="tag t-warn">#1 · homepage-driven</span></div>
+  <dl>
+    <dt>Pages</dt><dd>One page, <code>/water-heaters</code> (463 words), covering tank, tankless, repair and replacement</dd>
+    <dt>Title</dt><dd>"Tank, Tankless Water Heaters | Water Heater Repair | 3rd Rock Plumbing"</dd>
+    <dt>Meta</dt><dd>206 characters (gets cut off). Leads with "Certified Rinnai Pros."</dd>
+    <dt>Outline</dt><dd>A single H2, "Water Heater Installation, Replacement &amp; Repair". The H1 is a generic sitewide heading.</dd>
+    <dt>Schema</dt><dd><b>Service</b>, FAQPage, Plumber</dd>
+    <dt>Images</dt><dd>3</dd>
+    <dt>Strengths</dt><dd>
+      <ul>
+        <li>Rinnai certification badge.</li>
+        <li>Brand list (Navien, Rinnai, Rheem, AO Smith, State).</li>
+        <li>Mentions error codes and descaling.</li>
+        <li>Service schema.</li>
+        <li>Separate Coupons, Reviews and Project Portfolio pages.</li>
+        <li>17 years in business.</li>
+      </ul></dd>
+    <dt>Weaknesses</dt><dd>
+      <ul>
+        <li>Thin page with no structure.</li>
+        <li>No internal links in the body.</li>
+        <li>No FAQ visible.</li>
+        <li>Ranks ~#18 organically for "water heater repair hickory".</li>
+      </ul></dd>
+  </dl>
+</div>
+
+<div class="pbox comp">
+  <div class="ph"><span class="url">enecoinc.com</span><span class="tag t-warn">#4 · content-led</span></div>
+  <dl>
+    <dt>Pages</dt><dd>
+      <ul>
+        <li><code>/water-heater-installation/</code> (~820–990 words).</li>
+        <li>A <b>1,707-word blog post</b>, <code>/water-heater-repair-or-replacement-hickory-nc/</code>. This post is the URL that ranks #4.</li>
+      </ul></dd>
+    <dt>Titles</dt><dd>
+      <ul>
+        <li>"Water Heater Repair vs Replacement in Hickory, NC | Eneco Inc."</li>
+        <li>"Water Heater Installation - Eneco Inc." (weak)</li>
+      </ul></dd>
+    <dt>Outline (post)</dt><dd>
+      <ul>
+        <li>Signs (5 H3s).</li>
+        <li>When Repair Makes Sense (3).</li>
+        <li>When Replacement Is Smarter (4).</li>
+        <li><b>Tank vs Tankless in Hickory's Climate</b>.</li>
+        <li><b>Rebates &amp; Financing</b>.</li>
+        <li>What to Expect.</li>
+        <li>Service Area.</li>
+      </ul></dd>
+    <dt>Schema</dt><dd>BlogPosting, Person (author), HVACBusiness, Breadcrumb</dd>
+    <dt>Strengths</dt><dd>
+      <ul>
+        <li>Answers the repair-vs-replace question directly, for Hickory.</li>
+        <li><b>$500 off tankless</b> and a <b>free year of maintenance</b> offer.</li>
+        <li>Rebates page.</li>
+        <li>Brand partners (Rinnai, Rheem, Bradford White).</li>
+        <li><b>Whole-house replumbing page</b>.</li>
+      </ul></dd>
+    <dt>Weaknesses</dt><dd>
+      <ul>
+        <li>HVAC-first business.</li>
+        <li>The installation page has a weak title and no FAQ.</li>
+      </ul></dd>
+  </dl>
+</div>
+
+<div class="pbox comp">
+  <div class="ph"><span class="url">acehardwarehomeservices.com (Hickory &amp; Denver)</span><span class="tag t-warn">#5 · brand + reviews</span></div>
+  <dl>
+    <dt>Pages</dt><dd>One page, <code>/offices/hickory-and-denver/services/water-heaters</code> (679 words, client-rendered)</dd>
+    <dt>Title</dt><dd>"Water Heater Services in Hickory &amp; Denver, NC | Call Today"</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li>H1, then H2s: Repair; CTA; Installation &amp; Replacement; Maintenance &amp; Tune-Ups; Schedule.</li>
+      </ul></dd>
+    <dt>Schema</dt><dd>LocalBusiness + Plumber + HVACBusiness, Breadcrumb</dd>
+    <dt>Images</dt><dd>10</dd>
+    <dt>Strengths</dt><dd>
+      <ul>
+        <li>National brand trust and the "Red Bow Promise".</li>
+        <li>Reviews widget and financing on the office page.</li>
+        <li><b>39 city pages</b> (Hickory to Lake Norman and Gastonia).</li>
+        <li>A <code>/leak-detection</code> page.</li>
+      </ul></dd>
+    <dt>Weaknesses</dt><dd>
+      <ul>
+        <li>Generic copy with no brands.</li>
+        <li>No tankless detail (6 mentions).</li>
+        <li>No FAQ and no prices on the page.</li>
+      </ul></dd>
+  </dl>
+</div>
+
+<div class="pbox comp">
+  <div class="ph"><span class="url">rotorooter.com/hickory</span><span class="tag t-bad">#10 · best-built page</span></div>
+  <dl>
+    <dt>Pages</dt><dd>
+      <ul>
+        <li><code>/hickory/water-heater-repair/</code> (1,397 words).</li>
+        <li>A <b>2,464-word local resource</b>, "Water Heater Trouble in Hickory: Repair or Replace?"</li>
+      </ul></dd>
+    <dt>Title</dt><dd>"Water Heater Repair in Hickory, NC | Roto-Rooter"</dd>
+    <dt>Outline</dt><dd>
+      <ul>
+        <li><b>Key Takeaways</b>; Why Service Matters; Expert Repair; Common Issues in Hickory; Areas Served; Types We Install; <b>Repair vs Replace</b>; Choosing a Heater; Prevention Tips; Related Help.</li>
+        <li>The resource article is built around <b>Hickory's electric tanks</b>: elements, ice storms and well pumps, closet sizing, plus a 6-question FAQ.</li>
+      </ul></dd>
+    <dt>Schema</dt><dd><b>Service</b> + LocalBusiness/Plumber, Breadcrumb. BlogPosting on the article.</dd>
+    <dt>Images</dt><dd>3</dd>
+    <dt>Strengths</dt><dd>
+      <ul>
+        <li>"Hickory" appears 47 times.</li>
+        <li>Brands (Navien, Rinnai, Rheem, AO Smith, Bradford White).</li>
+        <li><b>Heat pump</b> coverage.</li>
+        <li>24/7.</li>
+        <li>21 internal links.</li>
+        <li>Separate sump pump, hydro jetting and commercial pages.</li>
+      </ul></dd>
+    <dt>Weaknesses</dt><dd>
+      <ul>
+        <li>No tankless repair depth.</li>
+        <li>No prices.</li>
+        <li>A national franchise, not local.</li>
+      </ul></dd>
+  </dl>
+</div>
+
+</div>
+
+<h3>Side-by-side: water heater build elements</h3>
+<table class="small">
+  <tr><th>Element</th><th class="c">A&amp;B</th><th class="c">all-county-plumbing.com</th><th class="c">3rdrockplumbing.com</th><th class="c">enecoinc.com</th><th class="c">acehardwarehomeservices.com</th><th class="c">rotorooter.com/hickory</th></tr>
+  <tr><td>Dedicated tank repair page</td><td class="c y">✓</td><td class="c p">thin</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td></tr>
+  <tr><td>Dedicated installation page</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Dedicated <b>replacement</b> page</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c p">blog</td><td class="c x">✗</td><td class="c p">article</td></tr>
+  <tr><td>Dedicated tankless page</td><td class="c y">✓ (2)</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Dedicated tankless <b>repair</b> page</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Longest water heater page (words)</td><td class="c">1,405</td><td class="c">1,031</td><td class="c">463</td><td class="c">1,707</td><td class="c">679</td><td class="c">2,464</td></tr>
+  <tr><td>FAQ on the page</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓ (article)</td></tr>
+  <tr><td>Service schema</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td></tr>
+  <tr><td>Visible certification badge</td><td class="c x">✗ (text only)</td><td class="c y">Rinnai PRO</td><td class="c y">Rinnai</td><td class="c p">brand logos</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Warranty stated</td><td class="c x">✗</td><td class="c y">1-yr labor</td><td class="c y">✓</td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Offer or coupon</td><td class="c x">✗</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">$500 off</td><td class="c y">✓</td><td class="c y">✓</td></tr>
+  <tr><td>Price or fee shown</td><td class="c y">$89/$259 fee</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">$500 off</td><td class="c x">✗</td><td class="c x">✗</td></tr>
+  <tr><td>Heat pump / electric depth</td><td class="c x">✗</td><td class="c p">electric</td><td class="c p">electric</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓✓</td></tr>
+  <tr><td>Real job photos or reviews on the page</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c p">office page</td><td class="c x">✗</td></tr>
+</table>
+<p class="note">Nobody shows job proof on the water heater page itself. Adding it would put A&amp;B ahead on a signal none of the competitors has.</p>
+
+<h3>Competitor Strategies Worth Adopting</h3>
+<p>A&amp;B is the only site in this group with a dedicated tankless <i>repair</i> page, so it already leads on page coverage. The items below are the competitor tactics that fit A&amp;B's market and are worth the effort.</p>
+<table class="small">
+  <tr><th>Strategy</th><th>Seen on</th><th>How A&amp;B applies it</th><th>Where</th></tr>
+  <tr><td><b>Certification as the headline</b></td><td>all-county-plumbing.com (Rinnai PRO), 3rdrockplumbing.com (Rinnai)</td><td>Say "Navien Service Specialist" in the first lines of the tankless pages and in their titles. Add the official badge only if Navien supplies one.</td><td>Tankless Repair, Tankless Installation, hub</td></tr>
+  <tr><td><b>A Hickory "repair or replace" guide</b></td><td>enecoinc.com (#4 result), rotorooter.com/hickory (2,464-word article)</td><td>Make this the core of the new Water Heater Replacement page rather than a separate blog post, so one URL owns replacement searches.</td><td>New Replacement page</td></tr>
+  <tr><td><b>An electric-tank local angle</b></td><td>rotorooter.com/hickory</td><td>Add an "Electric Water Heater Repair" section (elements, thermostats, breakers), since most Catawba homes are electric.</td><td>Water Heater Repair; new Heat Pump page</td></tr>
+  <tr><td><b>"Key takeaways" summary under the H1</b></td><td>rotorooter.com/hickory</td><td>Add a 3–4 bullet summary at the top of each water heater page: services, brands, same-day, fee.</td><td>All 5 water heater pages</td></tr>
+  <tr><td><b>A stated warranty</b></td><td>all-county-plumbing.com (one-year labor), 3rdrockplumbing.com, enecoinc.com</td><td>State A&amp;B's labor and parts warranty terms in a trust block.</td><td>Every service page</td></tr>
+  <tr><td><b>A named offer</b></td><td>enecoinc.com ($500 off tankless, free year of maintenance), 3rdrockplumbing.com and all-county-plumbing.com (coupons)</td><td>Run a seasonal tankless descaling offer while demand peaks (December–February).</td><td>Tankless pages</td></tr>
+  <tr><td><b>Page-specific Service schema</b></td><td>3rdrockplumbing.com, rotorooter.com/hickory</td><td>Add Service schema (serviceType, provider, areaServed) to every service page.</td><td>All service pages</td></tr>
+  <tr><td><b>A "Brands we service" section</b></td><td>3rdrockplumbing.com, rotorooter.com/hickory (and A&amp;B's own Catawba page)</td><td>Reuse the Catawba page's brand section: Navien, Rinnai, Rheem, AO Smith, Bradford White, Noritz.</td><td>Hub, Water Heater Repair</td></tr>
+  <tr><td><b>Recent local jobs</b></td><td>3rdrockplumbing.com (/project-portfolio)</td><td>Show real jobs as "Recent job" cards on the service pages, with town, equipment, problem and fix (see Q6).</td><td>Service pages</td></tr>
+</table>
+
+
+<!-- ============ Q2 ============ -->
+<h2><span class="num">2</span>Services without a dedicated page: why each one, and who else has it</h2>
+<p class="q">Which services still lack a dedicated page, why we'd add each one, whether the top competitors already have it, and which missing repair or replacement page to build first.</p>
+
+<div class="legend">
+  <div class="lrow"><span class="lh">Coverage</span><span><span class="y">✓</span> Dedicated page</span><span class="sep"></span><span><span class="p">part</span> Covered inside a broader page</span><span class="sep"></span><span><span class="x">✗</span> No page</span></div>
+  <div class="lrow"><span class="lh">Status</span><span><span class="tag t-bad">Content gap</span> At least one top competitor has a dedicated page; A&amp;B doesn't</span><span class="sep"></span><span><span class="tag t-good">Open opportunity</span> No top competitor has one; A&amp;B can be first</span></div>
+  <div class="lnote">Competitor coverage comes from each site's navigation and sitemap, checked Dec 16. rotorooter.com is judged on its Hickory local pages only. Rows are in priority order.</div>
+</div>
+
+<table class="small q2t">
+  <colgroup><col style="width:15%"><col style="width:34%"><col style="width:7.2%"><col style="width:7.2%"><col style="width:7.2%"><col style="width:7.2%"><col style="width:7.2%"><col style="width:15%"></colgroup>
+  <tr><th>Missing page</th><th>Why we'd add it</th><th class="c">all-county-plumbing.com</th><th class="c">3rdrockplumbing.com</th><th class="c">enecoinc.com</th><th class="c">acehardwarehomeservices.com</th><th class="c">rotorooter.com/hickory</th><th>Status for A&amp;B</th></tr>
+  <tr><td><b>Water Heater Replacement</b><br><code>/water-heaters/water-heater-replacement/</code></td><td>
+    <ul>
+      <li>The largest water heater demand pool: 246K/mo US, plus 33.1K for the cost query.</li>
+      <li>About 90 replacement impressions in Search Console, with GBP ranking 1–3 but no organic page.</li>
+      <li>42% of Catawba homes were built before 1980, so many tanks are aging. 73% are electric.</li>
+      <li>Demand is flat with an April peak.</li>
+    </ul></td>
+    <td class="c p">part</td><td class="c p">part</td><td class="c p">blog</td><td class="c p">part</td><td class="c p">article</td><td><span class="tag t-good">Open opportunity</span></td></tr>
+  <tr><td><b>Sewer Line Replacement</b><br><code>/drain-and-sewer/sewer-line-replacement/</code></td><td>
+    <ul>
+      <li>"sewer line repair hickory" has 139 impressions at position 13.9, split across 7 URLs.</li>
+      <li>9.9K searches/mo in the US.</li>
+      <li>Demand peaks in August. 47% of Hickory homes were built before 1980.</li>
+    </ul></td>
+    <td class="c y">✓ repair</td><td class="c p">piping</td><td class="c x">✗</td><td class="c y">✓ sewer/drain</td><td class="c x">✗</td><td><span class="tag t-bad">Content gap</span></td></tr>
+  <tr><td><b>Leak Detection &amp; Slab Leak Repair</b><br><code>/plumbing/leak-detection/</code></td><td>
+    <ul>
+      <li>It is a homepage H2, but there is no page.</li>
+      <li>"plumbing leak repair hickory nc" has 84 impressions; the best organic URL is Same-Day at position 33.9.</li>
+      <li>Slab leak repair: 18.1K searches/mo in the US.</li>
+    </ul></td>
+    <td class="c y">✓ slab leak</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓ leak detection</td><td class="c x">✗</td><td><span class="tag t-bad">Content gap</span></td></tr>
+  <tr><td><b>Repiping</b><br><code>/plumbing/repiping/</code></td><td>
+    <ul>
+      <li>"repiping hickory nc" has 88 impressions, and the homepage ranks at position 31.6.</li>
+      <li>47% of Hickory homes were built before 1980, with galvanized lines.</li>
+      <li>His galvanized-pipe blog post holds readers ~1m 47s.</li>
+    </ul></td>
+    <td class="c x">✗</td><td class="c p">piping</td><td class="c y">✓ replumbing</td><td class="c x">✗</td><td class="c x">✗</td><td><span class="tag t-bad">Content gap</span></td></tr>
+  <tr><td><b>Heat Pump Water Heaters</b><br><code>/water-heaters/heat-pump-water-heater/</code></td><td>
+    <ul>
+      <li>27.1K/mo US.</li>
+      <li>73% of Catawba homes and 63% of Iredell homes heat with electricity, which is the natural market.</li>
+      <li>Mentioned 0 times on A&amp;B's site.</li>
+    </ul></td>
+    <td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c p">mention</td><td><span class="tag t-good">Open opportunity</span></td></tr>
+  <tr><td><b>Tankless Descaling &amp; Maintenance</b><br><code>/water-heaters/tankless-water-heater-maintenance/</code></td><td>
+    <ul>
+      <li>The entry point to his most profitable work.</li>
+      <li>Tankless demand peaks December–February.</li>
+      <li>Hard-water damage is already an A&amp;B FAQ question.</li>
+    </ul></td>
+    <td class="c x">✗</td><td class="c p">mention</td><td class="c p">offer</td><td class="c p">tune-ups</td><td class="c x">✗</td><td><span class="tag t-good">Open opportunity</span></td></tr>
+  <tr><td><b>Sump Pump Installation &amp; Repair</b><br><code>/plumbing/sump-pump/</code></td><td>"sump pump installation" has 141 impressions at position 3.5, from a blog post only</td>
+    <td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td><span class="tag t-bad">Content gap</span></td></tr>
+  <tr><td><b>Sewer Camera Inspection</b><br><code>/drain-and-sewer/sewer-camera-inspection/</code></td><td>Low A&amp;B volume, but it supports sewer replacement sales and is an entry service</td>
+    <td class="c y">✓ video insp.</td><td class="c y">✓ inspections</td><td class="c x">✗</td><td class="c x">✗</td><td class="c p">jetting</td><td><span class="tag t-bad">Content gap</span> Lower priority</td></tr>
+  </table>
+
+<!-- ============ Q3 ============ -->
+<h2><span class="num">3</span>Index status in Search Console</h2>
+<p class="q">What is the actual index status of his pages right now, and is anything important still unindexed?</p>
+
+<p class="note">URL Inspection, checked December 17.</p>
+<table>
+  <tr><th>Group</th><th class="n">URLs</th><th>Status</th></tr>
+  <tr><td>Homepage, service hubs, all service pages (incl. all 5 water heater pages)</td><td class="n">18</td><td><span class="y">✓</span> All 18 submitted and indexed. Google's canonical matches the site's on every page.</td></tr>
+  <tr><td>Service-area hub, 12 town pages, 3 Catawba sub-pages</td><td class="n">16</td><td><span class="y">✓</span> All 16 indexed</td></tr>
+  <tr><td>About, FAQs, Financing, Maintenance Plans, Contact, Blog, News, Privacy</td><td class="n">8</td><td><span class="y">✓</span> All 8 indexed</td></tr>
+  <tr><td>Blog posts</td><td class="n">12</td><td><span class="y">✓</span> 10 indexed. <span class="x">✗</span> 2 not indexed: <code>/why-hot-water-fails-fat-oil-grease-solidify/</code> and <code>/pinpointing-vulnerable-pipe-sections-crawlspaces/</code>. Both are in the post sitemap, but Google reports them as "URL is unknown to Google". Request indexing in Search Console and link to each from a related service page (Drain Cleaning; Residential Plumbing).</td></tr>
+</table>
+<!-- ============ Q4 ============ -->
+<h2><span class="num">4</span>Internal linking: service pages ↔ service-area pages</h2>
+<p class="q">Are the service pages and service-area pages linked together the way they should be, and where would you strengthen it?</p>
+
+<div class="answer"><b>Short answer:</b> Yes, mostly. The linking structure is in place. Hickory and Conover link to all 11 other town pages, and the Commercial page links to all 12 towns. The Mooresville page and the Catawba water heater page link to all four water heater service pages. What's left is filling specific gaps: some water heater pages don't link to each other, the water heater pages link only to Hickory, and the Catawba hub doesn't link to its own sub-pages.</div>
+
+<table class="small">
+  <tr><th>Page URL</th><th class="c">WH Repair</th><th class="c">WH Install</th><th class="c">Tankless Repair</th><th class="c">Tankless Install</th><th>Links to town pages</th></tr>
+  <tr><td><code>/service-areas/hickory-nc/</code></td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td>All 11 other towns</td></tr>
+  <tr><td><code>/service-areas/conover-nc/</code></td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td>All 11 other towns</td></tr>
+  <tr><td><code>/service-areas/mooresville-nc/</code></td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td>None</td></tr>
+  <tr><td><code>/service-areas/catawba-nc/</code></td><td class="c y">✓</td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td>None. Doesn't link to its own 3 sub-pages.</td></tr>
+  <tr><td><code>/service-areas/catawba-nc/water-heater-repair/</code></td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td>Catawba hub</td></tr>
+  <tr><td><code>/service-areas/catawba-nc/tankless-water-heater/</code></td><td class="c x">✗</td><td class="c y">✓</td><td class="c y">✓</td><td class="c y">✓</td><td>Hickory, Catawba hub</td></tr>
+  <tr><td><code>/water-heaters/</code></td><td class="c y">✓</td><td class="c x">✗</td><td class="c y">✓</td><td class="c x">✗</td><td>Hickory only</td></tr>
+  <tr><td><code>/water-heaters/water-heater-repair/</code></td><td class="c">self</td><td class="c x">✗</td><td class="c y">✓</td><td class="c x">✗</td><td>Hickory only</td></tr>
+  <tr><td><code>/water-heaters/water-heater-installation/</code></td><td class="c y">✓</td><td class="c">self</td><td class="c x">✗</td><td class="c y">✓</td><td>Hickory only</td></tr>
+  <tr><td><code>/water-heaters/tankless-water-heater-repair/</code></td><td class="c x">✗</td><td class="c x">✗</td><td class="c">self</td><td class="c y">✓</td><td>Hickory only</td></tr>
+  <tr><td><code>/water-heaters/tankless-water-heater-installation/</code></td><td class="c x">✗</td><td class="c x">✗</td><td class="c x">✗</td><td class="c">self</td><td>Hickory only</td></tr>
+  <tr><td><code>/plumbing/commercial-plumbing/</code></td><td class="c x">✗</td><td class="c x">✗</td><td class="c y">✓</td><td class="c x">✗</td><td>All 12 towns</td></tr>
+</table>
+
+
+<h3>Where to strengthen it, in priority order based on the data</h3>
+<ol>
+  <li><b>Hickory and Conover first.</b> These two pages receive 118 of the 175 clicks. Each still needs links to Water Heater Installation and Tankless Repair. Also repoint Hickory's Navien card to Tankless Repair.</li>
+  <li><b>Add a "Where we service water heaters" block</b> to each of the five water heater pages, linking to all 12 towns. Today they link only to Hickory. Weight the tankless pages toward Mooresville, Troutman, Statesville and Denver, where Iredell's income, gas share and newer homes fit tankless upgrades.</li>
+  <li><b>Make Catawba a real hub:</b> link its 3 sub-pages (water heater repair, well pump repair, tankless) from the hub body. Decide whether it targets the town or Catawba County.</li>
+  <li><b>Use Mooresville as the model</b> for the "Services in [Town]" block. It links to all four water heater pages. Apply the same block to every other town page, adding drain, sewer, well pump, gas line, softener, filtration, commercial and same-day.</li>
+  <li><b>Fix the Commercial page's "conventional tank units" link</b> so it points to Water Heater Repair, and add links to Water Heater Installation and Tankless Installation.</li>
+  <li><b>Link blog posts to service pages:</b> the galvanized-pipe and older-Hickory-homes posts hold readers 1m 47s and 5m 29s, so link them to the new Repiping and Replacement pages. Link the anode-rod post to Water Heater Repair and the tankless-vs-traditional post to Tankless Installation.</li>
+</ol>
+
+<!-- ============ Q5 ============ -->
+<h2><span class="num">5</span>Commercial pages: what a proper expansion takes</h2>
+<p class="q">Commercial pages. What would expanding them properly take, in scope and effort? His OSHA details are coming from him to be woven in.</p>
+
+<div class="answer"><b>What the data says:</b> "Commercial plumbing" searches put the Business Profile at position 1 for about 355 impressions, plus 56 more for "commercial plumbing services". The Commercial page itself drew 14 impressions. Semrush shows "commercial plumber near me" at 2,900 searches/mo nationally. Trends shows commercial interest is steady through the year and up 31% year over year. All County already ranks #2–4 for Charlotte commercial terms with one dedicated page. Hickory city is 45% renter-occupied, so property managers and landlords are a real audience.</div>
+
+<h3>Recommended commercial pages</h3>
+<div class="boxes">
+
+<div class="pbox">
+  <div class="ph"><span class="url">/plumbing/commercial-plumbing/</span><span class="tag t-warn">Update existing</span></div>
+  <dl>
+    <dt>Page</dt><dd>Commercial Plumbing (hub)</dd>
+    <dt>Target</dt><dd>commercial plumbing / commercial plumber + Hickory, Conover, Statesville</dd>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Industries served (he needs to confirm the list): restaurants, offices, retail, multi-family, churches, schools, light industrial.</li>
+        <li>A <b>Safety &amp; Compliance</b> section built from his OSHA details: who holds which OSHA training, jobsite safety practices, insurance and COI turnaround, NC licensing, permits and inspections.</li>
+        <li>Scheduling around business hours, after-hours work and service agreements.</li>
+        <li>A short service list that links to each commercial sub-page.</li>
+        <li>2–3 commercial job examples (business type, town, problem, fix, photos).</li>
+        <li>Commercial FAQ, plus Service and FAQPage schema.</li>
+      </ul></dd>
+    <dt>Fix</dt><dd>Remove the self-referencing link. Point "Piping and fixtures" to the right page.</dd>
+  </dl>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/plumbing/commercial-plumbing/commercial-water-heaters/</span><span class="tag t-good">Create new</span></div>
+  <dl>
+    <dt>Page</dt><dd>Commercial Water Heaters</dd>
+    <dt>Target</dt><dd>commercial water heater repair / installation, commercial tankless</dd>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Larger-capacity tank and Navien commercial tankless service.</li>
+        <li>Planning replacements to limit downtime.</li>
+        <li>Code and venting for commercial units.</li>
+        <li>Maintenance contracts.</li>
+        <li>Commercial job examples.</li>
+        <li>FAQ.</li>
+      </ul></dd>
+    <dt>Overlap guard</dt><dd>Targets "commercial" terms only. The residential water heater pages mention commercial in one line and link here.</dd>
+  </dl>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/plumbing/commercial-plumbing/commercial-drain-sewer/</span><span class="tag t-good">Create new</span></div>
+  <dl>
+    <dt>Page</dt><dd>Commercial Drain &amp; Sewer</dd>
+    <dt>Target</dt><dd>commercial drain cleaning, commercial sewer repair</dd>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Recurring blockages (kitchens, restrooms, floor drains).</li>
+        <li>Hydro jetting and camera inspection for businesses.</li>
+        <li>Scheduled maintenance.</li>
+        <li>Minimizing disruption to the business.</li>
+        <li>Jobs.</li>
+        <li>FAQ.</li>
+      </ul>
+      Publish by spring, ahead of the summer sewer peak.</dd>
+    <dt>Overlap guard</dt><dd>Residential Drain Cleaning and Sewer pages stay residential and link here for business customers.</dd>
+  </dl>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/plumbing/commercial-plumbing/property-managers/</span><span class="tag t-good">Create new</span></div>
+  <dl>
+    <dt>Page</dt><dd>Property Managers &amp; Multi-Family</dd>
+    <dt>Target</dt><dd>plumber for property managers, multi-family / rental plumbing Hickory</dd>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Tenant-call handling and access coordination.</li>
+        <li>Turnover inspections.</li>
+        <li>Water heater replacements across units.</li>
+        <li>Invoicing and COI.</li>
+        <li>Priority scheduling.</li>
+      </ul>
+      Supported by Hickory's 45% renter share; 3rdrockplumbing.com has a version of this page.</dd>
+  </dl>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">/about-us/maintenance-plans/</span><span class="tag t-warn">Update existing</span></div>
+  <dl>
+    <dt>Page</dt><dd>Maintenance Plans: add a commercial service agreement section</dd>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Commercial agreement tiers: visit frequency, what's inspected (water heaters, backflow devices if applicable, drains, fixtures), and response priority.</li>
+        <li>A link from the commercial hub.</li>
+      </ul></dd>
+    <dt>Overlap guard</dt><dd>One maintenance page with a commercial section, rather than a second page competing with it.</dd>
+  </dl>
+</div>
+
+<div class="pbox">
+  <div class="ph"><span class="url">Town pages (Conover, Maiden, Mooresville)</span><span class="tag t-warn">Update existing</span></div>
+  <dl>
+    <dt>Recommended content</dt><dd>
+      <ul>
+        <li>Add the commercial link that these three town pages are missing today.</li>
+        <li>On Conover and Statesville (business corridors), add one commercial sentence and a link to the commercial hub.</li>
+      </ul></dd>
+  </dl>
+</div>
+</div>
+
+<p><b>Inputs needed from the client:</b>
+<ul>
+  <li>The OSHA details.</li>
+  <li>Insurance limits he's comfortable publishing.</li>
+  <li>3–5 commercial jobs with photos.</li>
+  <li>Which commercial work he wants more of.</li>
+  <li>One accurate experience claim to replace the conflicting "since 2018" and "30 years."</li>
+</ul></p>
+
+<!-- ============ Q6 ============ -->
+<h2><span class="num">6</span>Proof content: local job examples</h2>
+<p class="q">Would local job examples on the service pages move anything, and if so, where first?</p>
+
+<div class="answer"><b>Yes.</b> The data points to proof as the missing ingredient. The pages are indexed and Google tests them (1,949 water heater impressions), but they sit on pages 3–5. GA4 shows visitors who do land read for a minute or more, yet no page shows a single real job. Search Console also logs impressions for towns 150+ miles away (Elm City, Pittsboro, Mebane), and 3rd Rock and All County show the same pattern in Semrush. Generic copy gives Google no firm local signal. Local, first-hand job detail is the fix.</div>
+<h3>Where to add job examples first</h3>
+<table class="small">
+  <tr><th class="c">Priority</th><th>Page name</th><th>Page URL</th><th>Why</th></tr>
+  <tr><td class="c"><b>1</b></td><td>Tankless Water Heater Repair</td><td><code>/water-heaters/tankless-water-heater-repair/</code></td><td>His highest-profit work, and the only tankless repair page among the top competitors. Demand peaks December–February. Add 3–4 Navien diagnostic jobs: code shown, what was tested, part at fault, fix, town.</td></tr>
+  <tr><td class="c"><b>2</b></td><td>Hickory town page</td><td><code>/service-areas/hickory-nc/</code></td><td>The Hickory GBP landing page: 89 of 175 clicks and 10,733 impressions. Add one water heater job and one drain or sewer job, naming the neighborhood.</td></tr>
+  <tr><td class="c"><b>3</b></td><td>Conover town page</td><td><code>/service-areas/conover-nc/</code></td><td>The Conover GBP landing page: 29 clicks. Same format as Hickory.</td></tr>
+  <tr><td class="c"><b>4</b></td><td>Water Heater Replacement (new)</td><td><code>/water-heaters/water-heater-replacement/</code></td><td>Launch with 2–3 jobs, including at least one electric or heat pump replacement to match Catawba's electric-heavy housing.</td></tr>
+  <tr><td class="c"><b>5</b></td><td>Tankless Water Heater Installation</td><td><code>/water-heaters/tankless-water-heater-installation/</code></td><td>The title claims "Google 5-Star Rated" but nothing on the page backs it up. Add one tank-to-tankless conversion, ideally in Iredell County.</td></tr>
+  <tr><td class="c"><b>6</b></td><td>Mooresville town page</td><td><code>/service-areas/mooresville-nc/</code></td><td>464 impressions at position 42 in Iredell, the area with the highest income and newest homes. One tankless upgrade job.</td></tr>
+  <tr><td class="c"><b>7</b></td><td>Water Heater Repair</td><td><code>/water-heaters/water-heater-repair/</code></td><td>281 impressions at position 33. Add 2 repair jobs, one gas and one electric.</td></tr>
+  <tr><td class="c"><b>8</b></td><td>Commercial Plumbing</td><td><code>/plumbing/commercial-plumbing/</code></td><td>Once his commercial jobs are collected (see Q5).</td></tr>
+</table>
+
+<p><b>Format:</b> a "Recent job" card with town or neighborhood, month and year, equipment, symptom → diagnosis → fix, 1–2 real photos (descriptive file names and alt text), and the customer's review if they left one.</p>
+
+<!-- ============ Q7 ============ -->
+<h2><span class="num">7</span>What else the audit surfaced, and my recommendation</h2>
+
+<h3>Priority Technical Issues</h3>
+<table>
+  <tr><th>Issue</th><th>Evidence</th></tr>
+  <tr><td><span class="tag t-warn">High</span> <b>Contradictory claims</b>: "since 2018" vs "30 years"; "no after-hours dispatch" vs "live person 24/7"</td><td>Customers and Google both read these. Pick one true version of each.</td></tr>
+  <tr><td><span class="tag t-info">Medium</span> <b>Bot traffic distorts GA4</b></td><td>45 sessions on <code>/.well-known/sgcaptcha</code>, plus a Singapore spike that GA4 flagged as bots. Filter it so reports reflect real visitors.</td></tr>
+</table>
+
+<h3>On-Page Optimization Plan</h3>
+<p>Each change below ties back to a finding in this report. Titles are kept to about 60 characters or less and metas to about 155 or less, so search results don't cut them off.</p>
+
+<h4 class="sub">Title, meta, H1 and technical updates for the water heater pages</h4>
+<table class="small">
+  <tr><th>Page</th><th>Proposed title / meta / H1</th><th>Technical</th></tr>
+  <tr><td><code>/water-heaters/</code> hub</td><td>
+    <b>Title:</b> Water Heater Repair &amp; Replacement in Hickory, NC | A&amp;B<br>
+    <b>Meta:</b> Gas, electric, tankless and heat pump water heaters repaired or replaced in Hickory and Catawba County. Navien Service Specialist. Call today.<br>
+    <b>H1:</b> Water Heater Repair, Replacement &amp; Tankless Service in Hickory, NC</td><td>
+    <ul>
+      <li>Fix the "Request service" link that points to <code>#</code>.</li>
+      <li>Remove the stray screenshot filename.</li>
+      <li>Add Service schema.</li>
+    </ul></td></tr>
+  <tr><td><code>/water-heater-repair/</code></td><td>
+    <b>Title:</b> Water Heater Repair in Hickory, NC | Same-Day | A&amp;B Plumbing<br>
+    <b>Meta:</b> No hot water? Same-day gas and electric water heater repair in Hickory, NC: elements, thermostats, pilots, valves and leaks. $89 dispatch.<br>
+    <b>H1:</b> keep</td><td>
+    <ul>
+      <li>Change FAQ headings from H4 to H3.</li>
+      <li>Add Service schema.</li>
+    </ul></td></tr>
+  <tr><td><code>/water-heater-installation/</code></td><td>
+    <b>Title:</b> New Water Heater Installation in Hickory, NC | A&amp;B Plumbing<br>
+    <b>Meta:</b> New gas, electric, heat pump and tankless water heater installs in Hickory, NC, done to code with permits. Navien and Bradford White. Financing.<br>
+    <b>H1:</b> New Water Heater Installation in Hickory, NC</td><td>
+    <ul>
+      <li>Add Service schema.</li>
+    </ul></td></tr>
+  <tr><td><code>/tankless-water-heater-repair/</code></td><td>
+    <b>Title:</b> Tankless Water Heater Repair Hickory, NC | Navien Specialist<br>
+    <b>Meta:</b> Navien and Rinnai tankless repair in Hickory, NC. Error-code diagnostics, ignition and flow problems, descaling. Factory-trained, parts on the truck.<br>
+    <b>H1:</b> keep</td><td>
+    <ul>
+      <li>Remove "30 Years" from the title.</li>
+      <li>Add Service schema with <code>areaServed</code>.</li>
+    </ul></td></tr>
+  <tr><td><code>/tankless-water-heater-installation/</code></td><td>
+    <b>Title:</b> Tankless Water Heater Installation Hickory, NC | Navien<br>
+    <b>Meta:</b> Tank-to-tankless conversions and Navien installs in Hickory, Mooresville and Lake Norman. Gas line, venting and sizing handled. Financing available.<br>
+    <b>H1:</b> keep</td><td>
+    <ul>
+      <li>Shorten the title (71 characters).</li>
+      <li>Add Service schema.</li>
+    </ul></td></tr>
+  <tr><td><code>/service-areas/catawba-nc/water-heater-repair/</code></td><td>Keep the current title.</td><td>Add Service schema.</td></tr>
+  <tr><td><code>/service-areas/catawba-nc/tankless-water-heater/</code></td><td>
+    <b>Title:</b> Navien Tankless Service in Catawba County, NC | A&amp;B</td><td>Add Service schema.</td></tr>
+</table>
+
+</div>
+
+</body>
+</html>
